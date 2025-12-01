@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每天早晚减肥记录</title>
+<link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#fb7185">
+<style>
+    :root {
+        --bg-gradient: linear-gradient(135deg, #fb7185 0%, #f97316 40%, #facc15 100%);
+        --card-bg: rgba(255,255,255,0.96);
+        --card-border: rgba(255,255,255,0.8);
+        --text-main: #1f2933;
+        --text-light: #6b7280;
+        --accent: #ec4899;
+        --accent-soft: #ffe4ef;
+        --green: #16a34a;
+        --red: #dc2626;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+        min-height: 100vh;
+        background: var(--bg-gradient);
+        background-size: 200% 200%;
+        animation: bgMove 18s ease infinite;
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        padding: 16px;
+        color: var(--text-main);
+    }
+
+    @keyframes bgMove {
+        0% { background-position: 0% 0%; }
+        50% { background-position: 100% 100%; }
+        100% { background-position: 0% 0%; }
+    }
+
+    .container {
+        width: 100%;
+        max-width: 480px;
+        margin: auto;
+        background: var(--card-bg);
+        border-radius: 22px;
+        border: 1px solid var(--card-border);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.16);
+        padding: 18px 16px 90px;
+        position: relative;
+        overflow: hidden;
+        transform: translateY(10px);
+        opacity: 0;
+        animation: cardIn 0.6s ease-out forwards;
+    }
+
+    @keyframes cardIn {
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    h1 {
+        font-size: 22px;
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .subtitle {
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-light);
+        margin-bottom: 14px;
+    }
+
+    .subtitle span {
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #111827;
+    }
+
+    .section-title small {
+        font-weight: normal;
+        font-size: 11px;
+        color: var(--text-light);
+    }
+
+    /* 顶部三项变化统计 */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .chip {
+        background: #f9fafb;
+        border-radius: 16px;
+        padding: 8px 6px;
+        text-align: center;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .chip:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(15,23,42,0.08);
+    }
+
+    .chip-label {
+        font-size: 11px;
+        color: var(--text-light);
+        margin-bottom: 2px;
+    }
+
+    .chip-value {
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .delta {
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .delta.negative { color: var(--green); }
+    .delta.positive { color: var(--red); }
+    .delta.zero { color: var(--text-light); }
+
+    /* 当前输入区 */
+    .slot-switch {
+        display: inline-flex;
+        border-radius: 999px;
+        background: #f3f4f6;
+        padding: 3px;
+        margin-bottom: 8px;
+    }
+
+    .slot-btn {
+        border: none;
+        background: transparent;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        cursor: pointer;
+        color: #4b5563;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.1s;
+    }
+
+    .slot-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+        transform: translateY(-1px);
+    }
+
+    .today-line {
+        font-size: 13px;
+        color: var(--text-light);
+        margin-bottom: 6px;
+    }
+
+    .today-line span {
+        color: #f97316;
+        font-weight: 600;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .field {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 8px 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .field::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, rgba(236,72,153,0.14), transparent);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+    }
+
+    .field:focus-within::before {
+        opacity: 1;
+    }
+
+    .field label {
+        display: block;
+        font-size: 12px;
+        color: var(--text-light);
+        margin-bottom: 2px;
+    }
+
+    .field-row {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+    }
+
+    .field input {
+        border: none;
+        background: transparent;
+        font-size: 18px;
+        font-weight: 700;
+        width: 100%;
+        text-align: right;
+        color: var(--text-main);
+    }
+
+    .field input:focus {
+        outline: none;
+    }
+
+    .field span.unit {
+        font-size: 13px;
+        color: var(--text-light);
+    }
+
+    .note-input {
+        margin-top: 4px;
+        font-size: 12px;
+        width: 100%;
+        border-radius: 10px;
+        border: 1px dashed #e5e7eb;
+        padding: 6px 8px;
+        resize: none;
+        min-height: 40px;
+    }
+
+    .note-input:focus {
+        outline: none;
+        border-color: var(--accent-soft);
+        box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .last-tip {
+        font-size: 11px;
+        color: var(--text-light);
+        margin-bottom: 8px;
+    }
+
+    .last-tip span {
+        color: #22c55e;
+        font-weight: 600;
+    }
+
+    /* 按钮 */
+    .btn-main {
+        width: 100%;
+        border: none;
+        border-radius: 18px;
+        padding: 14px;
+        font-size: 17px;
+        font-weight: 700;
+        background: linear-gradient(120deg, #fb7185, #ec4899, #fb7185);
+        background-size: 200% 200%;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(248,113,113,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.1s, box-shadow 0.2s;
+        animation: btnGradient 4s ease infinite;
+    }
+
+    @keyframes btnGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .btn-main:active {
+        transform: scale(0.98);
+        box-shadow: 0 6px 12px rgba(248,113,113,0.3);
+    }
+
+    .btn-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+    .btn-sub {
+        flex: 1;
+        border: none;
+        background: #f3f4f6;
+        color: #6b7280;
+        font-size: 12px;
+        cursor: pointer;
+        padding: 8px 6px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .btn-sub.danger {
+        background: transparent;
+        color: #9ca3af;
+    }
+
+    .btn-sub.danger:hover {
+        color: #ef4444;
+    }
+
+    /* 趋势图区域 */
+    .chart-card {
+        background: #f9fafb;
+        border-radius: 14px;
+        padding: 8px 10px 10px;
+        margin-top: 10px;
+        margin-bottom: 6px;
+        font-size: 12px;
+    }
+
+    .range-switch {
+        display: inline-flex;
+        border-radius: 999px;
+        background: #e5e7eb;
+        padding: 2px;
+        margin-bottom: 6px;
+        gap: 2px;
+    }
+
+    .range-btn {
+        border: none;
+        background: transparent;
+        padding: 3px 10px;
+        font-size: 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        color: #4b5563;
+    }
+
+    .range-btn.active {
+        background: #fff;
+        color: #f97316;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(15,23,42,0.12);
+    }
+
+    .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--text-light);
+    }
+
+    .chart-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+    }
+
+    /* 历史记录 */
+    .history {
+        margin-top: 10px;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 10px;
+    }
+
+    .history-list {
+        max-height: 200px;
+        overflow-y: auto;
+        padding-right: 4px;
+        font-size: 12px;
+    }
+
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 4px;
+    }
+
+    .history-item {
+        padding: 8px 0;
+        border-bottom: 1px dashed #e5e7eb;
+        animation: itemIn 0.25s ease-out;
+    }
+
+    @keyframes itemIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2px;
+    }
+
+    .history-date {
+        color: var(--text-light);
+    }
+
+    .history-slot {
+        color: #f97373;
+        font-weight: 600;
+    }
+
+    .history-values {
+        display: flex;
+        justify-content: space-between;
+        color: #374151;
+    }
+
+    .history-note {
+        margin-top: 2px;
+        color: #9ca3af;
+    }
+
+    .empty-tip {
+        text-align: center;
+        color: #cbd5e1;
+        padding: 16px 0;
+        font-size: 12px;
+    }
+
+    /* 底部说明 */
+    .footer-tip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        font-size: 10px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    /* 庆祝提示 */
+    .celebrate-toast {
+        position: fixed;
+        left: 50%;
+        top: 12%;
+        transform: translateX(-50%);
+        background: rgba(255,255,255,0.98);
+        border-radius: 999px;
+        padding: 10px 18px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 9999;
+        animation: toastIn 0.3s ease-out, toastOut 0.4s ease-in 2.6s forwards;
+    }
+
+    @keyframes toastIn {
+        from { opacity: 0; transform: translate(-50%, -10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @keyframes toastOut {
+        to { opacity: 0; transform: translate(-50%, -10px); }
+    }
+
+    /* 撒花 */
+    .confetti {
+        position: fixed;
+        width: 8px;
+        height: 12px;
+        border-radius: 2px;
+        opacity: 0.9;
+        z-index: 9998;
+        animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+        to {
+            transform: translateY(110vh) rotateZ(360deg);
+            opacity: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 16px 12px 80px;
+        }
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .btn-row {
+            flex-direction: column;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>每天早晚减肥记录</h1>
+    <p class="subtitle">体重每天记，<span>腰围 &amp; 大腿围</span>有变化再记就好 🌿</p>
+
+    <!-- 顶部变化统计 -->
+    <div class="section-title">
+        <span>从第一天到现在的变化</span>
+        <small>绿色是变小，保持心态最重要</small>
+    </div>
+    <div class="summary-grid">
+        <div class="chip">
+            <div class="chip-label">体重 (kg)</div>
+            <div class="chip-value" id="summary-weight">--</div>
+            <div class="delta zero" id="delta-weight">暂无数据</div>
+        </div>
+        <div class="chip">
+            <div class="chip-label">腰围 (cm)</div>
+            <div class="chip-value" id="summary-waist">--</div>
+            <div class="delta zero" id="delta-waist">暂无数据</div>
+        </div>
+        <div class="chip">
+            <div class="chip-label">大腿围 (cm)</div>
+            <div class="chip-value" id="summary-thigh">--</div>
+            <div class="delta zero" id="delta-thigh">暂无数据</div>
+        </div>
+    </div>
+
+    <!-- 今日记录 -->
+    <div class="section-title">
+        <span>今天记录</span>
+        <small id="today-date-text"></small>
+    </div>
+
+    <div class="slot-switch">
+        <button class="slot-btn active" data-slot="am">早上</button>
+        <button class="slot-btn" data-slot="pm">晚上</button>
+    </div>
+
+    <div class="today-line" id="today-slot-text">
+        当前：记录今天<span>早上</span>的数据
+    </div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="input-weight">体重（建议每天记）</label>
+            <div class="field-row">
+                <input type="number" step="0.1" id="input-weight" placeholder="例如 60.5">
+                <span class="unit">kg</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="input-waist">腰围（有变化再记）</label>
+            <div class="field-row">
+                <input type="number" step="0.1" id="input-waist" placeholder="例如 75">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="input-thigh">大腿围（有变化再记）</label>
+            <div class="field-row">
+                <input type="number" step="0.1" id="input-thigh" placeholder="例如 48">
+                <span class="unit">cm</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="input-note">备注（可选）</label>
+            <textarea id="input-note" class="note-input"
+                      placeholder="饮食、运动、姨妈期、熬夜情况都可以记一记"></textarea>
+        </div>
+    </div>
+
+    <div class="last-tip" id="last-record-tip">当前时段还没有记录。</div>
+
+    <button class="btn-main" id="save-btn">💾 保存今天这次记录</button>
+
+    <div class="btn-row">
+        <button class="btn-sub" id="export-btn">📁 导出全部记录（Excel）</button>
+        <button class="btn-sub danger" id="reset-btn">重置全部数据（慎用）</button>
+    </div>
+
+    <!-- 趋势图 -->
+    <div class="chart-card">
+        <div class="section-title" style="margin-bottom:4px;">
+            <span>趋势图</span>
+            <small id="range-label">最近 7 天</small>
+        </div>
+        <div class="range-switch">
+            <button class="range-btn active" data-days="7">近7天</button>
+            <button class="range-btn" data-days="30">近30天</button>
+            <button class="range-btn" data-days="365">近一年</button>
+        </div>
+        <div style="height: 190px;">
+            <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#fb7185;"></span> 体重</span>
+            <span><span class="legend-dot" style="background:#22c55e;"></span> 腰围</span>
+            <span><span class="legend-dot" style="background:#0ea5e9;"></span> 大腿围</span>
+        </div>
+    </div>
+
+    <!-- 历史记录 -->
+    <div class="history">
+        <div class="section-title">
+            <span>历史记录</span>
+            <small>按时间倒序显示</small>
+        </div>
+        <div class="history-list" id="history-list">
+            <div class="empty-tip">还没有任何记录，先从今天开始吧 🌱</div>
+        </div>
+    </div>
+
+    <div class="footer-tip">
+        数据只保存在本机浏览器，不会上传网络；如果有任何不舒服，请优先照顾好身体。
+    </div>
+</div>
+
+<!-- 引入 Chart.js 用来画趋势图 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function() {
+    const STORAGE_KEY = 'bodyTrack_v1';
+
+    /**
+     * 数据结构：
+     * records = [
+     *   { date: '2025-12-01', slot: 'am'/'pm',
+     *     weight: 60.5, waist: 75, thigh: 48,
+     *     note: '', ts: 1733000000000 }
+     * ]
+     */
+
+    let records = [];
+
+    // DOM
+    const todayDateText = document.getElementById('today-date-text');
+    const todaySlotText = document.getElementById('today-slot-text');
+    const slotButtons = document.querySelectorAll('.slot-btn');
+
+    const inputWeight = document.getElementById('input-weight');
+    const inputWaist  = document.getElementById('input-waist');
+    const inputThigh  = document.getElementById('input-thigh');
+    const inputNote   = document.getElementById('input-note');
+
+    const lastRecordTip = document.getElementById('last-record-tip');
+
+    const summaryWeight = document.getElementById('summary-weight');
+    const summaryWaist  = document.getElementById('summary-waist');
+    const summaryThigh  = document.getElementById('summary-thigh');
+
+    const deltaWeight = document.getElementById('delta-weight');
+    const deltaWaist  = document.getElementById('delta-waist');
+    const deltaThigh  = document.getElementById('delta-thigh');
+
+    const historyListEl = document.getElementById('history-list');
+
+    const saveBtn   = document.getElementById('save-btn');
+    const resetBtn  = document.getElementById('reset-btn');
+    const exportBtn = document.getElementById('export-btn');
+
+    const chartCanvas = document.getElementById('trendChart');
+    const rangeButtons = document.querySelectorAll('.range-btn');
+    const rangeLabel = document.getElementById('range-label');
+    let trendChart = null;
+    let currentRangeDays = 7; // 默认近7天
+
+    let currentSlot = 'am';
+
+    function getTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDateTime(ts) {
+        const d = new Date(ts);
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const h = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${m}-${day} ${h}:${mi}`;
+    }
+
+    function loadData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    records = parsed;
+                }
+            }
+        } catch (e) {
+            console.error('读取数据失败', e);
+            records = [];
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function setSlot(slot) {
+        currentSlot = slot;
+        slotButtons.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.slot === slot);
+        });
+        const today = getTodayStr();
+        todaySlotText.innerHTML =
+            `当前：记录今天<span>${slot === 'am' ? '早上' : '晚上'}</span>的数据`;
+        fillCurrentSlotInputs();
+    }
+
+    function fillCurrentSlotInputs() {
+        const today = getTodayStr();
+        const r = records.find(
+            item => item.date === today && item.slot === currentSlot
+        );
+        if (r) {
+            inputWeight.value = r.weight ?? '';
+            inputWaist.value  = r.waist ?? '';
+            inputThigh.value  = r.thigh ?? '';
+            inputNote.value   = r.note ?? '';
+            lastRecordTip.innerHTML =
+                `已保存：<span>${formatDateTime(r.ts)}</span>（${currentSlot === 'am' ? '早上' : '晚上'}）`;
+        } else {
+            inputWeight.value = '';
+            inputWaist.value  = '';
+            inputThigh.value  = '';
+            inputNote.value   = '';
+            lastRecordTip.textContent = '当前时段还没有记录。';
+        }
+    }
+
+    function updateSummary() {
+        if (records.length === 0) {
+            summaryWeight.textContent = '--';
+            summaryWaist.textContent  = '--';
+            summaryThigh.textContent  = '--';
+
+            [deltaWeight, deltaWaist, deltaThigh].forEach(el => {
+                el.textContent = '暂无数据';
+                el.className = 'delta zero';
+            });
+            return;
+        }
+
+        const sorted = [...records].sort((a, b) => a.ts - b.ts);
+        const first = sorted[0];
+        const last  = sorted[sorted.length - 1];
+
+        const fields = [
+            { key: 'weight', labelEl: summaryWeight, deltaEl: deltaWeight, unit: 'kg' },
+            { key: 'waist',  labelEl: summaryWaist,  deltaEl: deltaWaist,  unit: 'cm' },
+            { key: 'thigh',  labelEl: summaryThigh,  deltaEl: deltaThigh,  unit: 'cm' }
+        ];
+
+        fields.forEach(f => {
+            const startVal = first[f.key];
+            const endVal   = last[f.key];
+            if (startVal == null || endVal == null) {
+                f.labelEl.textContent = '--';
+                f.deltaEl.textContent = '数据不完整';
+                f.deltaEl.className = 'delta zero';
+                return;
+            }
+            f.labelEl.textContent = endVal.toFixed(1);
+
+            const change = endVal - startVal;
+            if (Math.abs(change) < 0.05) {
+                f.deltaEl.textContent = '变化 0';
+                f.deltaEl.className = 'delta zero';
+            } else if (change < 0) {
+                f.deltaEl.textContent = `比第一天少 ${Math.abs(change).toFixed(1)}${f.unit}`;
+                f.deltaEl.className = 'delta negative';
+            } else {
+                f.deltaEl.textContent = `比第一天多 ${change.toFixed(1)}${f.unit}`;
+                f.deltaEl.className = 'delta positive';
+            }
+        });
+    }
+
+    function updateHistoryList() {
+        if (records.length === 0) {
+            historyListEl.innerHTML =
+                '<div class="empty-tip">还没有任何记录，先从今天开始吧 🌱</div>';
+            return;
+        }
+
+        const sorted = [...records].sort((a, b) => b.ts - a.ts);
+        historyListEl.innerHTML = '';
+
+        sorted.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+
+            const dateText = r.date;
+            const slotText = r.slot === 'am' ? '早上' : '晚上';
+
+            div.innerHTML = `
+                <div class="history-top">
+                    <span class="history-date">${dateText}</span>
+                    <span class="history-slot">${slotText}</span>
+                </div>
+                <div class="history-values">
+                    <span>体重：${r.weight != null ? r.weight.toFixed(1) + 'kg' : '--'}</span>
+                    <span>腰围：${r.waist  != null ? r.waist.toFixed(1)  + 'cm' : '--'}</span>
+                    <span>大腿：${r.thigh  != null ? r.thigh.toFixed(1)  + 'cm' : '--'}</span>
+                </div>
+                ${r.note ? `<div class="history-note">备注：${r.note}</div>` : ''}
+            `;
+            historyListEl.appendChild(div);
+        });
+    }
+
+    // 统计成“按天平均”数据，用来画趋势图
+    function buildDailySummary() {
+        const map = {};
+        records.forEach(r => {
+            if (!map[r.date]) {
+                map[r.date] = {
+                    weightArr: [],
+                    waistArr: [],
+                    thighArr: []
+                };
+            }
+            if (r.weight != null) map[r.date].weightArr.push(r.weight);
+            if (r.waist  != null) map[r.date].waistArr.push(r.waist);
+            if (r.thigh  != null) map[r.date].thighArr.push(r.thigh);
+        });
+
+        const dates = Object.keys(map).sort();
+        const daily = dates.map(date => {
+            const obj = map[date];
+            const avg = (arr) => arr.length ? arr.reduce((a,b)=>a+b,0) / arr.length : null;
+            return {
+                date,
+                weight: avg(obj.weightArr),
+                waist:  avg(obj.waistArr),
+                thigh:  avg(obj.thighArr)
+            };
+        });
+
+        return daily;
+    }
+
+    function updateChart() {
+        if (!chartCanvas || typeof Chart === 'undefined') return;
+
+        const daily = buildDailySummary();
+        if (daily.length === 0) {
+            if (trendChart) {
+                trendChart.destroy();
+                trendChart = null;
+            }
+            return;
+        }
+
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const startDate = new Date(
+            today.getTime() - (currentRangeDays - 1) * 24 * 60 * 60 * 1000
+        );
+
+        const filtered = daily.filter(item => {
+            const d = new Date(item.date + 'T00:00:00');
+            return d >= startDate && d <= today;
+        });
+
+        if (filtered.length === 0) {
+            if (trendChart) {
+                trendChart.destroy();
+                trendChart = null;
+            }
+            return;
+        }
+
+        const labels = filtered.map(item => item.date.slice(5)); // MM-DD
+        const weightData = filtered.map(item => item.weight);
+        const waistData  = filtered.map(item => item.waist);
+        const thighData  = filtered.map(item => item.thigh);
+
+        if (trendChart) {
+            trendChart.destroy();
+        }
+
+        trendChart = new Chart(chartCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: '体重',
+                        data: weightData,
+                        borderColor: '#fb7185',
+                        backgroundColor: 'rgba(251,113,133,0.15)',
+                        tension: 0.4,
+                        spanGaps: true,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: '腰围',
+                        data: waistData,
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34,197,94,0.16)',
+                        tension: 0.4,
+                        spanGaps: true,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    },
+                    {
+                        label: '大腿围',
+                        data: thighData,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14,165,233,0.16)',
+                        tension: 0.4,
+                        spanGaps: true,
+                        pointRadius: 3,
+                        pointHoverRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (context.parsed.y == null) return '无数据';
+                                return `${context.dataset.label}: ${context.parsed.y.toFixed(1)}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { font: { size: 11 } },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { font: { size: 11 } },
+                        grid: { color: 'rgba(156,163,175,0.15)' }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateRangeLabel() {
+        if (currentRangeDays === 7) {
+            rangeLabel.textContent = '最近 7 天';
+        } else if (currentRangeDays === 30) {
+            rangeLabel.textContent = '最近 30 天';
+        } else {
+            rangeLabel.textContent = '最近 1 年';
+        }
+    }
+
+    function updateAll() {
+        todayDateText.textContent = getTodayStr();
+        updateSummary();
+        updateHistoryList();
+        fillCurrentSlotInputs();
+        updateRangeLabel();
+        updateChart();
+    }
+
+    // 找到“上一条有数据的记录值”，用来对比是否下降
+    function findPreviousValues(fieldKey) {
+        if (records.length === 0) return null;
+        const sorted = [...records].sort((a, b) => a.ts - b.ts);
+        if (sorted.length < 2) return null;
+
+        const latestTs = sorted[sorted.length - 1].ts;
+        const previous = sorted
+            .filter(item => item.ts < latestTs && item[fieldKey] != null)
+            .pop();
+        return previous ? previous[fieldKey] : null;
+    }
+
+    function createConfetti() {
+        const colors = ['#fb7185', '#f97316', '#facc15', '#22c55e', '#0ea5e9', '#a855f7'];
+        for (let i = 0; i < 60; i++) {
+            const div = document.createElement('div');
+            div.className = 'confetti';
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.top  = '-10px';
+            div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            const duration = 2 + Math.random() * 2;
+            div.style.animationDuration = duration + 's';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), duration * 1000 + 500);
+        }
+    }
+
+    function showCelebrateToast(text) {
+        const toast = document.createElement('div');
+        toast.className = 'celebrate-toast';
+        toast.innerHTML = `<span>🎉</span><span>${text}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    }
+
+    function checkDecreaseAndCelebrate(newRecord) {
+        // 只对刚保存的这条记录做对比
+        const eps = 0.05;
+        let msgs = [];
+
+        if (newRecord.weight != null) {
+            const prev = findPreviousValues('weight');
+            if (prev != null && newRecord.weight < prev - eps) {
+                msgs.push(`体重 -${(prev - newRecord.weight).toFixed(1)}kg`);
+            }
+        }
+        if (newRecord.waist != null) {
+            const prev = findPreviousValues('waist');
+            if (prev != null && newRecord.waist < prev - eps) {
+                msgs.push(`腰围 -${(prev - newRecord.waist).toFixed(1)}cm`);
+            }
+        }
+        if (newRecord.thigh != null) {
+            const prev = findPreviousValues('thigh');
+            if (prev != null && newRecord.thigh < prev - eps) {
+                msgs.push(`大腿围 -${(prev - newRecord.thigh).toFixed(1)}cm`);
+            }
+        }
+
+        if (msgs.length > 0) {
+            createConfetti();
+            showCelebrateToast(`好棒！${msgs.join('，')} 🎯`);
+        }
+    }
+
+    function onSaveClick() {
+        const today = getTodayStr();
+
+        const w = inputWeight.value.trim();
+        const wa = inputWaist.value.trim();
+        const th = inputThigh.value.trim();
+        const note = inputNote.value.trim();
+
+        if (!w && !wa && !th) {
+            alert('至少填一项（建议体重每天记，腰围/大腿围有变化再记）。');
+            return;
+        }
+
+        const weight = w ? parseFloat(w) : null;
+        const waist  = wa ? parseFloat(wa) : null;
+        const thigh  = th ? parseFloat(th) : null;
+
+        if (w && isNaN(weight)) { alert('体重格式不正确'); return; }
+        if (wa && isNaN(waist)) { alert('腰围格式不正确'); return; }
+        if (th && isNaN(thigh)) { alert('大腿围格式不正确'); return; }
+
+        const idx = records.findIndex(
+            item => item.date === today && item.slot === currentSlot
+        );
+        const nowTs = Date.now();
+
+        const obj = {
+            date: today,
+            slot: currentSlot,
+            weight,
+            waist,
+            thigh,
+            note,
+            ts: nowTs
+        };
+
+        if (idx >= 0) {
+            records[idx] = obj;
+        } else {
+            records.push(obj);
+        }
+
+        saveData();
+        updateAll();
+        checkDecreaseAndCelebrate(obj);   // ✅ 检查有没有变小，有就庆祝
+        alert('已保存 ✔\n\n很棒，今天又向目标靠近了一点点。');
+    }
+
+    function onResetClick() {
+        if (!confirm('确定要清空所有记录吗？该操作无法恢复。')) return;
+        records = [];
+        saveData();
+        updateAll();
+    }
+
+    // 导出为 CSV（Excel 可直接打开）
+    function onExportClick() {
+        if (!records.length) {
+            alert('还没有任何记录可以导出。');
+            return;
+        }
+
+        // 按时间排序导出
+        const sorted = [...records].sort((a, b) => a.ts - b.ts);
+        const header = ['日期', '时段', '体重(kg)', '腰围(cm)', '大腿围(cm)', '备注'];
+        const rows = [header];
+
+        sorted.forEach(r => {
+            const row = [
+                r.date,
+                r.slot === 'am' ? '早上' : '晚上',
+                r.weight != null ? r.weight.toFixed(1) : '',
+                r.waist  != null ? r.waist.toFixed(1)  : '',
+                r.thigh  != null ? r.thigh.toFixed(1)  : '',
+                (r.note || '').replace(/\r?\n/g, ' / ')
+            ];
+            rows.push(row);
+        });
+
+        // 生成 CSV 字符串（用逗号分隔，Excel 能直接识别）
+        const csv = rows.map(cols =>
+            cols.map(col => {
+                // 如果包含逗号或引号，用双引号包裹
+                if (/[",]/.test(col)) {
+                    return '"' + col.replace(/"/g, '""') + '"';
+                }
+                return col;
+            }).join(',')
+        ).join('\r\n');
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const fileName = `减肥记录_${y}${m}${d}.csv`;
+
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // 初始化
+    loadData();
+    todayDateText.textContent = getTodayStr();
+
+    slotButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            setSlot(btn.dataset.slot);
+        });
+    });
+
+    rangeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const days = parseInt(btn.dataset.days, 10);
+            if (days === currentRangeDays) return;
+            currentRangeDays = days;
+
+            rangeButtons.forEach(b => {
+                b.classList.toggle('active', b === btn);
+            });
+
+            updateRangeLabel();
+            updateChart();
+        });
+    });
+
+    saveBtn.addEventListener('click', onSaveClick);
+    resetBtn.addEventListener('click', onResetClick);
+    exportBtn.addEventListener('click', onExportClick);
+
+    setSlot('am');
+    updateAll();
+})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('service-worker.js')
+      .catch(function (err) {
+        console.log('SW 注册失败:', err);
+      });
+  });
+}
+</script>
+</body>
+</html>
